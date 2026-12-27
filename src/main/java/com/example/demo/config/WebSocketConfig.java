@@ -1,5 +1,7 @@
 package com.example.demo.config;
 
+import java.util.List;
+
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Configuration;
@@ -15,11 +17,14 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final ObjectProvider<ChannelInterceptor> interceptorProvider;
+    private final List<String> allowedOrigins;
 
     public WebSocketConfig(
             @Qualifier("ballReplayInterceptor")
-            ObjectProvider<ChannelInterceptor> interceptorProvider) {
+            ObjectProvider<ChannelInterceptor> interceptorProvider,
+            @Qualifier("allowedOrigins") List<String> allowedOrigins) {
         this.interceptorProvider = interceptorProvider;
+        this.allowedOrigins = allowedOrigins;
     }
 
     @Override
@@ -31,7 +36,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws").setAllowedOriginPatterns("*");
+        registry.addEndpoint("/ws")
+                .setAllowedOrigins(allowedOrigins.toArray(new String[0]));
     }
 
     @Override
