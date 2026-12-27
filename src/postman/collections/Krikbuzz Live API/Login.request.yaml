@@ -1,0 +1,26 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/login'
+order: 3000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "vipul@example.com",
+      "password": "Vipul@123"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const response = pm.response.json();
+
+      pm.environment.set("token", response.token);
+
+      pm.test("JWT token received", function () {
+          pm.expect(response.token).to.be.a("string").and.not.empty;
+      });

@@ -1,0 +1,21 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/signup'
+order: 2000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Vipul",
+      "email": "vipul@example.com",
+      "password": "Vipul@123"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Signup successful", function () {
+          pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
